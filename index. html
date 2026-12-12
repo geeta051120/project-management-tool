@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Management Tool</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+  body{background:#f4f6fb;padding:20px}
+  h1{text-align:center;color:#333;margin-bottom:20px}
+  .add-box{display:flex;gap:10px;max-width:800px;margin:0 auto 20px}
+  .add-box input{flex:1;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:16px}
+  .add-box button{background:#4f46e5;color:white;border:none;padding:12px 20px;border-radius:8px;cursor:pointer;font-size:16px}
+  .board{display:flex;gap:15px;max-width:1000px;margin:auto;flex-wrap:wrap}
+  .column{flex:1;min-width:250px;background:white;padding:15px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,0.1)}
+  .column h2{text-align:center;margin-bottom:15px;color:#4f46e5}
+  .task{background:#eef2ff;padding:12px;margin-bottom:10px;border-radius:8px}
+  .task p{margin-bottom:10px;word-break:break-word}
+  .task button{background:#4f46e5;color:white;border:none;padding:6px 10px;border-radius:5px;cursor:pointer;margin-right:5px}
+  .task .delete{background:#ef4444}
+</style>
+</head>
+<body>
+
+<h1>📋 Project Management Tool</h1>
+
+<div class="add-box">
+  <input type="text" id="taskInput" placeholder="Enter new task...">
+  <button onclick="addTask()">Add Task</button>
+</div>
+
+<div class="board">
+  <div class="column">
+    <h2>To Do</h2>
+    <div id="todo"></div>
+  </div>
+  <div class="column">
+    <h2>In Progress</h2>
+    <div id="progress"></div>
+  </div>
+  <div class="column">
+    <h2>Done</h2>
+    <div id="done"></div>
+  </div>
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function saveTasks(){
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function addTask(){
+  let input = document.getElementById("taskInput");
+  if(input.value.trim() === ""){
+    alert("Please enter a task");
+    return;
+  }
+  tasks.push({text: input.value, status: "todo"});
+  input.value = "";
+  saveTasks();
+  showTasks();
+}
+
+function moveTask(index, status){
+  tasks[index].status = status;
+  saveTasks();
+  showTasks();
+}
+
+function deleteTask(index){
+  tasks.splice(index, 1);
+  saveTasks();
+  showTasks();
+}
+
+function showTasks(){
+  document.getElementById("todo").innerHTML = "";
+  document.getElementById("progress").innerHTML = "";
+  document.getElementById("done").innerHTML = "";
+
+  tasks.forEach((task, index) => {
+    let div = document.createElement("div");
+    div.className = "task";
+    div.innerHTML = `
+      <p>${task.text}</p>
+      <button onclick="moveTask(${index}, 'todo')">To Do</button>
+      <button onclick="moveTask(${index}, 'progress')">Progress</button>
+      <button onclick="moveTask(${index}, 'done')">Done</button>
+      <button class="delete" onclick="deleteTask(${index})">Delete</button>
+    `;
+    document.getElementById(task.status).appendChild(div);
+  });
+}
+
+showTasks();
+</script>
+
+</body>
+</html>
